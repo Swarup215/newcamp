@@ -24,7 +24,13 @@ const SuggestHashtagsOutputSchema = z.object({
 export type SuggestHashtagsOutput = z.infer<typeof SuggestHashtagsOutputSchema>;
 
 export async function suggestHashtags(input: SuggestHashtagsInput): Promise<SuggestHashtagsOutput> {
-  return suggestHashtagsFlow(input);
+  try {
+    return await suggestHashtagsFlow(input);
+  } catch (error) {
+    // Graceful fallback when the Generative Language API/key is missing or disabled
+    console.error('suggestHashtags failed; returning empty list:', error);
+    return { hashtags: [] };
+  }
 }
 
 const prompt = ai.definePrompt({
